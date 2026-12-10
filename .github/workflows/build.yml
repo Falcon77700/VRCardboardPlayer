@@ -8,8 +8,8 @@
 { "uses": "actions/checkout@v4" },
 { "run": "unzip -o VRCardboardPlayer.zip" },
 { "uses": "actions/setup-java@v4", "with": { "java-version": "17", "distribution": "temurin" } },
-{ "uses": "gradle/actions/setup-gradle@v4" },
-{ "run": "gradle assembleDebug" },
+{ "uses": "gradle/actions/setup-gradle@v4", "with": { "gradle-version": "8.5" } },
+{ "run": "cd $(dirname $(find . -name 'settings.gradle*' | head -n 1)) && echo sdk.dir=$ANDROID_HOME > local.properties && gradle assembleDebug" },
 { "uses": "actions/upload-artifact@v4", "with": { "name": "VRCardboardPlayer-APK", "path": "**/build/outputs/apk/debug/*.apk" } }
  ]
 }

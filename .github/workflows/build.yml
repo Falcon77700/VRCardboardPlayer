@@ -1,55 +1,37 @@
 name: Build APK
 
 on:
-  push:
-  workflow_dispatch:
+push:
+workflow_dispatch:
 
 permissions:
-  contents: write
+contents: write
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+build:
+runs-on: ubuntu-latest
+steps:
+- uses: actions/checkout@v4
 
-      - name: Unzip the project if it was uploaded as a zip
-        run: |
-          if [ -f VRCardboardPlayer.zip ]; then unzip -q -o VRCardboardPlayer.zip; fi
-          SETTINGS=$(find . -name settings.gradle.kts -not -path './.git/*' | head -1)
-          if [ -z "$SETTINGS" ]; then echo "settings.gradle.kts not found - upload VRCardboardPlayer.zip"; exit 1; fi
-          echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
+- name: Unzip project
+run: |
+unzip -o VRCardboardPlayer.zip
+chmod +x gradlew || true
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
+- name: Set up JDK 17
+uses: actions/setup-java@v4
+with:
+java-version: '17'
+distribution: 'temurin'
 
-      - uses: android-actions/setup-android@v3
+- name: Setup Gradle
+uses: gradle/actions/setup-gradle@v4
 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.2
+- name: Build Debug APK
+run: gradle assembleDebug
 
-      - name: Build debug APK
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: gradle assembleDebug --no-daemon --stacktrace
-
-      - name: Collect APK
-        run: |
-          mkdir -p out
-          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk out/VRCardboardPlayer.apk
-          ls -l out
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: VRCardboardPlayer-apk
-          path: out/VRCardboardPlayer.apk
-
-      - name: Publish APK as a release (direct download link)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }}
-          name: VR Cardboard Player build ${{ github.run_number }}
-          files: out/VRCardboardPlayer.apk
-          
+- name: Upload APK
+uses: actions/upload-artifact@v4
+with:
+name: VRCardboardPlayer-APK
+path: "**/build/outputs/apk/debug/*.apk"
